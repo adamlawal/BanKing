@@ -10,6 +10,7 @@ def clear_window(root):
     """Clears the window content."""
     for widget in root.winfo_children():
         widget.destroy()
+    root.unbind("<Return>")
 
 def show_main_menu(root):
     """Show the main menu for Signup/Login."""
@@ -35,7 +36,8 @@ def show_main_menu(root):
  
 class SignupWindow:
     def __init__(self, root):
-        self.root = root  
+        clear_window(root)
+        self.root = root
         self.is_open = False  # Track dropdown state
         self.selected_choice = "Normal"  
         
@@ -115,7 +117,7 @@ class SignupWindow:
             messagebox.showinfo("Success", "Signup successful!")
             show_main_menu(self.root)
         else:
-            messagebox.showerror("Error", "Signup failed. Username may already be taken.")
+            messagebox.showerror("Error", "Signup failed. Use a new username of 3 to 20 letters, numbers or underscores.")
         
 
 
@@ -146,17 +148,17 @@ class Login_window():
         self.password_entry = ttk.Entry(frame, show="*")
         self.password_entry.grid(row=3,column=0, pady=10, sticky=(tk.W, tk.E))
         
-        def login():
+        def login(event=None):
             username = self.username_entry.get()
             password = self.password_entry.get()
             
             if bank.Users.login(username,password):
                 global current_user
                 current_user = username
-                messagebox.showinfo('Login Succesful')
+                messagebox.showinfo('BanKing', 'Login successful')
                 menu(root, current_user)
             else:
-                messagebox.showerror("Could not log you in !")
+                messagebox.showerror("Error", "Wrong username or password.")
 
         ttk.Button(frame, text="Login", command=login, style='TButton').grid(row = 4, column=0, pady=10)
         ttk.Button(frame, text="Back", command=lambda: show_main_menu(root), style='TButton').grid(row =5, column=0, pady=10)
@@ -216,7 +218,7 @@ def home_balance(root, username):
     ttk.Label(frame, text=welcome_message, style='TLabel').grid(row=0, column=0, columnspan=2, pady=10)
 
     account_balance = bank.user_db[username]['Balance']
-    ttk.Label(frame, text=f"Your Balance: ${account_balance:.2f}", style='TLabel').grid(row=1, column=0, columnspan=2, pady=20)
+    ttk.Label(frame, text=f"Your Balance: ₦{account_balance:,.2f}", style='TLabel').grid(row=1, column=0, columnspan=2, pady=20)
 
     ttk.Button(frame, text="Transfer", command=lambda: transfer(root, username)).grid(row=2, column=0, columnspan=1, pady=10, sticky=(tk.W, tk.E))
     ttk.Button(frame, text="Back", command=lambda: menu(root, username)).grid(row=2, column=1, columnspan=2, pady=10, sticky=(tk.W, tk.E))
@@ -258,7 +260,7 @@ def transfer(root, username):
             return
 
         if bank.Users.transfer(username, recipient, amount):
-            messagebox.showinfo('Transfer successful', f'Successfully transferred ${amount:.2f} to {recipient}.')
+            messagebox.showinfo('Transfer successful', f'Successfully transferred ₦{amount:,.2f} to {recipient}.')
             home_balance(root, username)
         else:
             messagebox.showinfo('Error', 'Transfer failed')
